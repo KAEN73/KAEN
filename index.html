@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>KAEN Music</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0b0b14;
+    --card: #15162a;
+    --card-2: #1d1f3a;
+    --text: #f4f4fb;
+    --hint: #8d90b0;
+    --a1: #8b5cf6;
+    --a2: #ec4899;
+    --grad: linear-gradient(135deg, var(--a1), var(--a2));
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--text); min-height: 100vh;
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(520px 280px at 85% -60px, rgba(139,92,246,.35), transparent 70%),
+      radial-gradient(420px 260px at 0% 0, rgba(236,72,153,.22), transparent 70%),
+      var(--bg);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .hero { padding: 20px 16px 6px; display: flex; align-items: center; gap: 14px; }
+  .logo {
+    flex: none; width: 54px; height: 54px; border-radius: 18px; background: var(--grad);
+    display: grid; place-items: center; font-size: 26px;
+    box-shadow: 0 8px 24px rgba(139,92,246,.45);
+  }
+  .hero h1 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .hero p { margin: 2px 0 0; font-size: 13px; color: var(--hint); }
+
+  .bar { position: sticky; top: 0; z-index: 5; padding: 12px 16px 8px;
+    background: linear-gradient(var(--bg) 70%, transparent); }
+  .search { position: relative; }
+  .search span { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); opacity: .6; }
+  input {
+    width: 100%; padding: 13px 44px; border-radius: 16px; border: 1px solid rgba(255,255,255,.06);
+    outline: 0; background: var(--card); color: var(--text); font: inherit; font-size: 15px;
+  }
+  input:focus { border-color: var(--a1); }
+  input::placeholder { color: var(--hint); }
+
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; padding: 7px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.07);
+    background: var(--card); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .chip.on { background: var(--grad); border-color: transparent; font-weight: 700; }
+
+  .sec { display: flex; justify-content: space-between; padding: 10px 18px 4px; font-size: 13px; color: var(--hint); }
+
+  ul { list-style: none; margin: 0; padding: 4px 16px 28px; }
+  li {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px; margin-bottom: 9px;
+    border-radius: 18px; background: var(--card); cursor: pointer;
+    border: 1px solid rgba(255,255,255,.04);
+    animation: up .35s ease both; transition: transform .12s, background .12s;
+  }
+  li:active { transform: scale(.98); background: var(--card-2); }
+  @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .av {
+    flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center;
+    font-weight: 800; font-size: 18px; color: #fff;
+  }
+  .meta { min-width: 0; flex: 1; }
+  .t { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .a { font-size: 12.5px; color: var(--hint); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .play {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--grad);
+    display: grid; place-items: center; font-size: 13px; padding-inline-start: 2px;
+  }
+  .sk { height: 70px; border-radius: 18px; margin-bottom: 9px; background: linear-gradient(90deg,var(--card),var(--card-2),var(--card)); background-size: 200% 100%; animation: sh 1.2s infinite; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .msg { text-align: center; color: var(--hint); padding: 50px 16px; font-size: 14px; }
+  .msg b { display: block; font-size: 38px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo">🎧</div>
+  <div><h1>KAEN Music</h1><p id="sub">أغانيك المفضلة في مكان واحد</p></div>
+</div>
+<div class="bar">
+  <div class="search"><span>🔍</span><input id="q" type="search" placeholder="ابحث عن أغنية أو مطرب" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="sec"><span id="count"></span><span>اضغط على الأغنية لاستلامها في الشات</span></div>
+<ul id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></ul>
+<div class="msg" id="msg" hidden></div>
+
+<script>
+  const BOT_USERNAME = "kaen_songsbot";
+
+  const tg = window.Telegram?.WebApp;
+  try { tg?.ready(); tg?.expand(); tg?.setHeaderColor("#0b0b14"); tg?.setBackgroundColor("#0b0b14"); } catch {}
+
+  const $ = (id) => document.getElementById(id);
+  let songs = [];
+  let artist = "";
+
+  const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const grad = (s) => `linear-gradient(135deg, hsl(${hue(s)} 70% 55%), hsl(${(hue(s) + 50) % 360} 75% 50%))`;
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || "", textContent: text ?? "" });
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase();
+    const shown = songs
+      .filter((s) => !artist || s.artist === artist)
+      .filter((s) => !q || `${s.title} ${s.artist}`.toLowerCase().includes(q))
+      .sort((a, b) => a.title.localeCompare(b.title, "ar", { numeric: true }));
+
+    $("list").replaceChildren(
+      ...shown.map((s, i) => {
+        const li = el("li");
+        li.style.animationDelay = Math.min(i, 12) * 25 + "ms";
+        const av = el("div", "av", [...s.title.trim()][0] || "♪");
+        av.style.background = grad(s.title);
+        const meta = el("div", "meta");
+        meta.append(el("div", "t", s.title), el("div", "a", s.artist || "—"));
+        li.append(av, meta, el("div", "play", "▶"));
+        li.onclick = () => pick(s);
+        return li;
+      })
+    );
+    $("count").textContent = `${shown.length} أغنية`;
+    const empty = shown.length === 0;
+    $("msg").hidden = !empty;
+    if (empty) {
+      $("msg").replaceChildren(el("b", "", songs.length ? "🔎" : "🎵"), document.createTextNode(songs.length ? "مفيش نتائج." : "مفيش أغاني لسه."));
+    }
+  }
+
+  function renderChips() {
+    const names = [...new Set(songs.map((s) => s.artist).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
+    const make = (label, value) => {
+      const b = el("button", "chip" + (artist === value ? " on" : ""), label);
+      b.onclick = () => { artist = value; renderChips(); render(); };
+      return b;
+    };
+    $("chips").replaceChildren(make("الكل", ""), ...names.map((n) => make(n, n)));
+  }
+
+  // الاختيار: بيفتح البوت بـ /start song_ID والبوت يبعت الأغنية في الشات
+  function pick(s) {
+    tg?.HapticFeedback?.impactOccurred("light");
+    const link = `https://t.me/${BOT_USERNAME}?start=song_${s.id}`;
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(link);
+      setTimeout(() => tg.close(), 300);
+    } else {
+      location.href = link;
+    }
+  }
+
+  $("q").addEventListener("input", render);
+
+  fetch("songs.json?t=" + Date.now())
+    .then((r) => r.json())
+    .then((data) => {
+      songs = data;
+      $("sub").textContent = `${songs.length} أغنية • ${new Set(songs.map((s) => s.artist).filter(Boolean)).size} مطرب`;
+      renderChips();
+      render();
+    })
+    .catch(() => {
+      $("list").replaceChildren();
+      $("msg").hidden = false;
+      $("msg").replaceChildren(el("b", "", "⚠️"), document.createTextNode("تعذر تحميل القايمة."));
+    });
+</script>
+</body>
+</html>
